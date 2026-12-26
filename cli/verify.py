@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from core.ledger import DEFAULT_PATH, Ledger
+from core.ledger import DEFAULT_PATH, Ledger, first_bad_seq
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -17,13 +17,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--db", default=DEFAULT_PATH, help="ledger path")
     args = p.parse_args(argv)
 
-    ledger = Ledger(args.db)
-    count = len(ledger.read(args.run_id))
+    events = Ledger(args.db).read(args.run_id)
+    count = len(events)
     if count == 0:
         print(f"run {args.run_id!r}: NOT FOUND (0 events) in {args.db}")
         return 1
-    ok, bad_seq = ledger.verify(args.run_id)
-    if ok:
+    bad_seq = first_bad_seq(events)
+    if bad_seq is None:
         print(f"run {args.run_id!r}: chain OK, {count} events")
         return 0
     print(f"run {args.run_id!r}: CHAIN BROKEN at seq {bad_seq}, {count} events")

@@ -2,6 +2,7 @@ import json
 import sqlite3
 import threading
 from collections import Counter
+from unittest.mock import patch
 
 import pytest
 
@@ -179,7 +180,9 @@ def test_fake_events_run_verifies(ledger):
 def test_verify_cli_exit_codes(ledger, capsys):
     emit_fake_run(ledger, "demo")
     db = ["--db", str(ledger.path)]
-    assert verify_cli.main(["demo", *db]) == 0
+    with patch.object(Ledger, "read", autospec=True, side_effect=Ledger.read) as read:
+        assert verify_cli.main(["demo", *db]) == 0
+        read.assert_called_once()
     assert "chain OK, 31 events" in capsys.readouterr().out
 
     conn = sqlite3.connect(ledger.path)
