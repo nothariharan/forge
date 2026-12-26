@@ -6,6 +6,9 @@ venv/
 .env.*
 !.env.example
 .claude/settings.local.json
+AGENTS.md
+.Codex/
+settings.local.json
 .omnigent/local*
 *.sqlite3
 *.db
